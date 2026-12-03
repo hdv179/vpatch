@@ -105,6 +105,10 @@ body.auth-pending .auth-loading {
 .login-heading h2 { margin: 0 0 9px; font: 700 32px "Manrope", sans-serif; letter-spacing: -.04em; }
 .login-heading > p:last-child { margin: 0; color: var(--muted); font-size: 14px; }
 .login-form { display: flex; flex-direction: column; }
+.login-options { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 9px; }
+.remember-email { display: inline-flex; align-items: center; gap: 7px; color: #788499; font-size: 11px; }
+.remember-email input { width: 14px; height: 14px; margin: 0; accent-color: var(--blue); }
+.credential-note { margin: 12px 0 0; color: #98a1af; font-size: 10px; line-height: 1.5; text-align: center; }
 .login-form > label, .account-form label { margin: 0 0 8px; color: #414c60; font-size: 12px; font-weight: 600; }
 .login-form input, .account-form input:not([type="checkbox"]) {
   width: 100%;
@@ -119,6 +123,19 @@ body.auth-pending .auth-loading {
   font-size: 13px;
   transition: border-color .2s, box-shadow .2s;
 }
+.login-form input[type="checkbox"] {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  min-height: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  accent-color: var(--blue);
+}
+.remember-email { white-space: nowrap; }
 .login-form input:focus, .account-form input:focus { border-color: #8299fa; box-shadow: 0 0 0 3px rgba(66,104,239,.1); }
 .login-form input::placeholder { color: #aab2c0; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 600; transition: background .18s, transform .18s, border-color .18s; }
@@ -275,6 +292,8 @@ html[data-theme="dark"] .login-form input::placeholder,
 html[data-theme="dark"] .search-box input::placeholder { color: #77849b; }
 html[data-theme="dark"] .login-note,
 html[data-theme="dark"] .panel-footer { color: #8995aa; }
+html[data-theme="dark"] .remember-email,
+html[data-theme="dark"] .credential-note { color: #a4afc2; }
 html[data-theme="dark"] .lock-icon { border-color: #66738a; }
 html[data-theme="dark"] .topbar { border-color: #273248; background: rgba(17,26,42,.94); }
 html[data-theme="dark"] .topbar .brand { color: #edf2ff; }

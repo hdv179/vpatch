@@ -422,20 +422,50 @@ byId("resetAccountButton").addEventListener("click", async () => {
   accountForm.requestSubmit();
 });
 
-if (!isFirebaseConfigured()) {
-  window.location.replace("./");
-} else {
-  state.auth = getFirebaseAuth();
-  onAuthStateChanged(state.auth, (user) => {
-    if (!user) {
-      window.location.replace("./");
-      return;
-    }
+function firebaseErrorCode(error) {
+  return error && typeof error.code === "string" ? error.code : "unknown-error";
+}
 
-    state.user = user;
-    byId("signedInEmail").textContent = user.email || "";
-    appView.hidden = false;
-    document.body.classList.remove("auth-pending");
-    void loadData();
-  });
+function redirectToLogin(errorCode = "", authCode = "") {
+  const parameters = new URLSearchParams();
+  if (errorCode) parameters.set("authError", errorCode);
+  if (authCode) parameters.set("authCode", authCode);
+  const queryString = parameters.toString();
+  const query = queryString ? `?${queryString}` : "";
+  window.location.replace(`./${query}`);
+}
+
+if (!isFirebaseConfigured()) {
+  redirectToLogin("setup");
+} else {
+  let authResolved = false;
+  const timeoutId = window.setTimeout(() => {
+    if (!authResolved) redirectToLogin("timeout");
+  }, 10000);
+
+  try {
+    state.auth = getFirebaseAuth();
+    onAuthStateChanged(state.auth, (user) => {
+      authResolved = true;
+      window.clearTimeout(timeoutId);
+      if (!user) {
+        redirectToLogin();
+        return;
+      }
+
+      state.user = user;
+      byId("signedInEmail").textContent = user.email || "";
+      appView.hidden = false;
+      document.body.classList.remove("auth-pending");
+      void loadData();
+    }, (error) => {
+      authResolved = true;
+      window.clearTimeout(timeoutId);
+      redirectToLogin("restore", firebaseErrorCode(error));
+    });
+  } catch (error) {
+    authResolved = true;
+    window.clearTimeout(timeoutId);
+    redirectToLogin("restore", firebaseErrorCode(error));
+  }
 }

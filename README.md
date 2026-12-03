@@ -2,6 +2,8 @@
 
 Static web client for GitHub Pages. `index.html` is the sign-in page and `dashboard.html` is the management page. Firebase Authentication uses local browser persistence; opening the dashboard without a signed-in session redirects to the sign-in page.
 
+The sign-in form can use the browser's password manager. Its optional "remember email" checkbox stores only the email on that device; the site never stores the password. Sessions are separate per browser/device, so each device must sign in once.
+
 ## Configure Firebase
 
 1. In Firebase Console, enable **Authentication > Sign-in method > Email/Password**.

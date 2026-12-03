@@ -18,8 +18,16 @@
   <div class="auth-loading" role="status" aria-live="polite">
     <span class="brand-mark">V</span>
     <span class="auth-loading-spinner" aria-hidden="true"></span>
-    <span>Đang kiểm tra phiên đăng nhập...</span>
+    <span id="authLoadingMessage">Đang kiểm tra phiên đăng nhập...</span>
   </div>
+  <script>
+    window.setTimeout(() => {
+      if (!document.body.classList.contains("auth-pending")) return;
+      document.getElementById("authLoadingMessage").textContent =
+        "Không tải được phần xác thực. Kiểm tra mạng và các file web, sau đó tải lại.";
+      document.querySelector(".auth-loading-spinner").hidden = true;
+    }, 15000);
+  </script>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
 
