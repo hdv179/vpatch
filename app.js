@@ -1,11 +1,7 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { getFirebaseAuth, isFirebaseConfigured } from "./firebase.js";
+import { initializeTheme } from "./theme.js";
 
 const byId = (id) => document.getElementById(id);
 const state = {
@@ -17,69 +13,15 @@ const state = {
   loading: false
 };
 
-const loginView = byId("loginView");
 const appView = byId("appView");
-const loginForm = byId("loginForm");
-const loginMessage = byId("loginMessage");
-const loginButton = byId("loginButton");
 const accountDialog = byId("accountDialog");
 const accountForm = byId("accountForm");
 const appMessage = byId("appMessage");
-
-function applyTheme(theme, persist = false) {
-  const selectedTheme = theme === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = selectedTheme;
-  if (persist) {
-    window.localStorage.setItem("vpatch-theme", selectedTheme);
-  }
-
-  const nextTheme = selectedTheme === "dark" ? "light" : "dark";
-  const label = nextTheme === "dark" ? "Bật giao diện tối" : "Bật giao diện sáng";
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    button.setAttribute("aria-label", label);
-    button.title = label;
-  });
-  byId("themeColor").content = selectedTheme === "dark" ? "#0d1422" : "#f5f7fb";
-}
-
-document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(nextTheme, true);
-  });
-});
-applyTheme(document.documentElement.dataset.theme);
-
-function showLoginMessage(message, isError = true) {
-  loginMessage.textContent = message;
-  loginMessage.classList.toggle("success", !isError && Boolean(message));
-}
+initializeTheme();
 
 function showAppMessage(message, isError = false) {
   appMessage.textContent = message;
   appMessage.classList.toggle("error", isError);
-}
-
-function configIsReady() {
-  return Boolean(
-    firebaseConfig.apiKey
-    && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY"
-    && firebaseConfig.appId
-    && firebaseConfig.appId !== "YOUR_FIREBASE_APP_ID"
-    && firebaseConfig.authDomain
-    && firebaseConfig.databaseURL
-  );
-}
-
-function firebaseErrorMessage(error) {
-  const messages = {
-    "auth/invalid-credential": "Email hoặc mật khẩu không chính xác.",
-    "auth/user-disabled": "Tài khoản này đã bị vô hiệu hóa.",
-    "auth/too-many-requests": "Đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau.",
-    "auth/network-request-failed": "Không thể kết nối. Kiểm tra mạng và thử lại.",
-    "auth/operation-not-allowed": "Firebase Authentication chưa bật phương thức Email/Mật khẩu."
-  };
-  return messages[error.code] || "Đăng nhập thất bại. Kiểm tra cấu hình Firebase và thông tin đăng nhập.";
 }
 
 function databaseUrl() {
@@ -444,23 +386,6 @@ function exportCsv() {
   showAppMessage(`Đã xuất ${state.accounts.length} tài khoản.`);
 }
 
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!state.auth) return;
-  loginButton.disabled = true;
-  showLoginMessage("");
-  try {
-    const email = loginForm.elements.email.value.trim();
-    const password = loginForm.elements.password.value;
-    await signInWithEmailAndPassword(state.auth, email, password);
-    loginForm.reset();
-  } catch (error) {
-    showLoginMessage(firebaseErrorMessage(error));
-  } finally {
-    loginButton.disabled = false;
-  }
-});
-
 byId("signOutButton").addEventListener("click", async () => {
   try {
     await signOut(state.auth);
@@ -497,22 +422,20 @@ byId("resetAccountButton").addEventListener("click", async () => {
   accountForm.requestSubmit();
 });
 
-if (!configIsReady()) {
-  showLoginMessage("Cần điền apiKey và appId trong web/firebase-config.js trước khi đăng nhập.", true);
-  loginButton.disabled = true;
+if (!isFirebaseConfigured()) {
+  window.location.replace("./");
 } else {
-  const firebaseApp = initializeApp(firebaseConfig);
-  state.auth = getAuth(firebaseApp);
-  onAuthStateChanged(state.auth, async (user) => {
-    state.user = user;
-    loginView.hidden = Boolean(user);
-    appView.hidden = !user;
-    if (user) {
-      byId("signedInEmail").textContent = user.email || "";
-      await loadData();
-    } else {
-      state.accounts = [];
-      state.patches = [];
+  state.auth = getFirebaseAuth();
+  onAuthStateChanged(state.auth, (user) => {
+    if (!user) {
+      window.location.replace("./");
+      return;
     }
+
+    state.user = user;
+    byId("signedInEmail").textContent = user.email || "";
+    appView.hidden = false;
+    document.body.classList.remove("auth-pending");
+    void loadData();
   });
 }

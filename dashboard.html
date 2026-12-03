@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="themeColor" name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Bảng điều khiển quản lý tài khoản VPATCH">
+  <title>VPATCH | Quản lý tài khoản</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("vpatch-theme") || "light";</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body class="auth-pending">
+  <div class="auth-loading" role="status" aria-live="polite">
+    <span class="brand-mark">V</span>
+    <span class="auth-loading-spinner" aria-hidden="true"></span>
+    <span>Đang kiểm tra phiên đăng nhập...</span>
+  </div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div id="appView" class="app-layout" hidden>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="VPATCH trang chủ">
+        <span class="brand-mark">V</span>
+        <span>VPATCH<span class="brand-light"> / ACCOUNTS</span></span>
+      </a>
+      <div class="topbar-user">
+        <span class="user-indicator"></span>
+        <span id="signedInEmail" class="signed-in-email"></span>
+        <button class="theme-toggle" data-theme-toggle type="button" aria-label="Bật giao diện tối" title="Bật giao diện tối">
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" /></svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+        </button>
+        <button id="signOutButton" class="button button-quiet" type="button">Đăng xuất <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="dashboard-heading">
+        <div>
+          <p class="eyebrow">WORKSPACE / TÀI KHOẢN</p>
+          <h1>Quản lý tài khoản</h1>
+          <p class="section-subtitle">Theo dõi và cập nhật danh sách tài khoản VPATCH.</p>
+        </div>
+        <button id="addAccountButton" class="button button-primary" type="button"><span class="plus">+</span> Thêm tài khoản</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Thống kê">
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-blue" aria-hidden="true">▤</span>
+          <div><p>Tổng tài khoản</p><strong id="accountCount">—</strong></div>
+          <span class="stat-caption">trong danh sách</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-green" aria-hidden="true">◉</span>
+          <div><p>Đang hoạt động</p><strong id="playingCount">—</strong></div>
+          <span class="stat-caption">đang chơi</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-violet" aria-hidden="true">✦</span>
+          <div><p>Premium</p><strong id="premiumCount">—</strong></div>
+          <span class="stat-caption">tài khoản</span>
+        </article>
+        <article class="stat-card stat-card-status">
+          <span class="status-pulse"></span>
+          <div><p>Trạng thái đồng bộ</p><strong id="syncStatus">Đang tải...</strong></div>
+          <span class="stat-caption" id="patchCount">— patch</span>
+        </article>
+      </section>
+
+      <section class="accounts-panel">
+        <div class="panel-toolbar">
+          <div class="panel-title">
+            <div>
+              <h2>Danh sách tài khoản</h2>
+              <p id="resultCount">Chọn game và phiên bản để xem dữ liệu.</p>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <label class="select-wrap">
+              <span class="sr-only">Game</span>
+              <select id="gameSelect" aria-label="Chọn game">
+                <option>PES2021</option>
+                <option>PES2017</option>
+              </select>
+            </label>
+            <label class="select-wrap">
+              <span class="sr-only">Phiên bản</span>
+              <select id="versionSelect" aria-label="Chọn phiên bản">
+                <option>SS26-27</option>
+                <option>SS25-26</option>
+                <option>None</option>
+              </select>
+            </label>
+            <button id="reloadButton" class="button button-secondary" type="button" aria-label="Tải lại dữ liệu"><span aria-hidden="true">↻</span> Tải lại</button>
+          </div>
+        </div>
+        <div class="list-tools">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Tìm theo email..." autocomplete="off">
+          </label>
+          <div class="file-actions">
+            <label class="button button-secondary file-button" for="csvInput"><span aria-hidden="true">↑</span> Nhập CSV</label>
+            <input id="csvInput" class="sr-only" type="file" accept=".csv,text/csv">
+            <button id="exportButton" class="button button-secondary" type="button"><span aria-hidden="true">↓</span> Xuất CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TÀI KHOẢN</th>
+                <th>THÔNG TIN</th>
+                <th>TRẠNG THÁI</th>
+                <th>PATCH ĐƯỢC GÁN</th>
+                <th class="actions-heading">THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="accountRows"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <strong>Chưa có tài khoản phù hợp</strong>
+            <span>Thử đổi bộ lọc hoặc thêm tài khoản mới.</span>
+          </div>
+        </div>
+      </section>
+      <p id="appMessage" class="app-message" role="status" aria-live="polite"></p>
+      <footer class="dashboard-footer"><span>VPATCH ACCOUNTS</span><span>Dữ liệu theo game và phiên bản đã chọn</span></footer>
+    </main>
+  </div>
+
+  <dialog id="accountDialog" class="account-dialog">
+    <form id="accountForm" class="account-form">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">THÔNG TIN TÀI KHOẢN</p><h2 id="dialogTitle">Thêm tài khoản</h2></div>
+        <button id="closeDialogButton" class="icon-button" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Email<input name="Email" type="email" required></label>
+        <label>Mật khẩu<input name="Password" type="password"></label>
+        <label>Facebook<input name="Facebook" type="text"></label>
+        <label>Serial<input name="Serial" type="text"></label>
+        <label>Mac ID A<input name="MacIdA" type="text"></label>
+        <label>Mac ID B<input name="MacIdB" type="text"></label>
+        <label>Số lượt chơi<input name="PlayTimes" type="number" min="0" step="1" value="0" required></label>
+        <label>Lần chơi gần nhất<input name="LastTimePlaying" type="text"></label>
+      </div>
+      <fieldset class="status-options">
+        <legend>Trạng thái</legend>
+        <label><input name="Playing" type="checkbox"> Đang chơi</label>
+        <label><input name="Block" type="checkbox"> Khóa tài khoản</label>
+        <label><input name="Premium" type="checkbox"> Premium</label>
+      </fieldset>
+      <fieldset class="patch-options">
+        <legend>Patch được phép sử dụng</legend>
+        <div id="patchChoices" class="patch-choice-list"><span class="muted">Chưa có danh sách patch.</span></div>
+      </fieldset>
+      <p id="dialogMessage" class="form-message" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="resetAccountButton" class="button button-danger-quiet" type="button">Đặt lại</button>
+        <span class="dialog-action-spacer"></span>
+        <button id="cancelDialogButton" class="button button-secondary" type="button">Hủy</button>
+        <button id="saveAccountButton" class="button button-primary" type="submit">Lưu tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

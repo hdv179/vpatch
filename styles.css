@@ -25,6 +25,28 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
+.auth-loading { display: none; }
+body.auth-pending #loginView,
+body.auth-pending #appView { display: none !important; }
+body.auth-pending .auth-loading {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #788499;
+  font-size: 13px;
+}
+.auth-loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #dfe5f3;
+  border-top-color: #4268ef;
+  border-radius: 50%;
+  animation: auth-spin .7s linear infinite;
+}
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
 .ambient {
   position: fixed;
   z-index: -1;
@@ -75,6 +97,7 @@ button { cursor: pointer; }
 .secure-icon { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #35405a; border-radius: 9px; color: #8da1f9; font-size: 18px; }
 
 .login-panel { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 48px; }
+.theme-toggle-login { position: absolute; z-index: 1; top: 28px; right: 28px; }
 .login-card { width: min(100%, 390px); }
 .login-mobile-brand { display: none; margin-bottom: 50px; color: var(--navy); }
 .login-heading { margin-bottom: 32px; }
@@ -230,6 +253,8 @@ html[data-theme="dark"] {
 }
 html[data-theme="dark"] body { background: #0d1422; color: #e7edf7; }
 html[data-theme="dark"] .ambient { opacity: .2; }
+html[data-theme="dark"] .auth-loading { color: #a4afc2; }
+html[data-theme="dark"] .auth-loading-spinner { border-color: #344057; border-top-color: #8299fa; }
 html[data-theme="dark"] .login-panel { background: #111a2a; }
 html[data-theme="dark"] .login-heading h2,
 html[data-theme="dark"] .dashboard-heading h1,

@@ -1,6 +1,6 @@
 # VPATCH Accounts Web
 
-Static web client for GitHub Pages. It uses Firebase Authentication (email/password) to show the management interface and the existing Firebase Realtime Database REST endpoint for account data.
+Static web client for GitHub Pages. `index.html` is the sign-in page and `dashboard.html` is the management page. Firebase Authentication uses local browser persistence; opening the dashboard without a signed-in session redirects to the sign-in page.
 
 ## Configure Firebase
 
@@ -13,7 +13,7 @@ The Firebase Web API key identifies the project; it is not an access-control sec
 
 ## Publish with GitHub Pages
 
-The workflow at `.github/workflows/deploy-web.yml` publishes the `web` directory when changes are pushed to `main`. Enable **Settings > Pages > Build and deployment > GitHub Actions** in the repository. If your default branch is not `main`, update the workflow trigger.
+If the files are stored in the repository root, publish the `main` branch from `/(root)` in **Settings > Pages**. If the files are kept in the `web` directory, the workflow at `.github/workflows/deploy-web.yml` publishes that directory; enable **GitHub Actions** as the Pages source. If the default branch is not `main`, update the workflow trigger.
 
 ## Data access limitation
 
