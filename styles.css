@@ -248,6 +248,10 @@ td { padding: 14px 15px; border-top: 1px solid #f0f2f6; color: #606c7f; font-siz
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .account-form label { display: flex; flex-direction: column; }
 .account-form input:not([type="checkbox"]) { min-height: 40px; margin: 7px 0 13px; font-size: 12px; }
+.password-input-wrap { display: flex; min-width: 0; align-items: center; gap: 7px; margin: 7px 0 13px; }
+.account-form .password-input-wrap input:not([type="checkbox"]) { min-width: 0; flex: 1; margin: 0; }
+.password-visibility { min-height: 36px; padding: 0 10px; border: 1px solid #e6e9f0; border-radius: 8px; background: #f7f8fb; color: #647087; font-size: 10px; }
+.password-visibility:hover { border-color: #cdd5e3; color: #355be0; }
 .status-options, .patch-options { margin: 0 0 17px; padding: 13px 14px; border: 1px solid #e9ecf2; border-radius: 10px; }
 .status-options legend, .patch-options legend { padding: 0 5px; color: #535e71; font-size: 11px; font-weight: 700; }
 .status-options { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -339,6 +343,8 @@ html[data-theme="dark"] .empty-state strong { color: #d7dfed; }
 html[data-theme="dark"] .account-dialog { border-color: #344057; background: #151e30; color: #e7edf7; }
 html[data-theme="dark"] .dialog-heading .eyebrow { color: #a4afc2; }
 html[data-theme="dark"] .icon-button { background: #253149; color: #c4cede; }
+html[data-theme="dark"] .password-visibility { border-color: #344057; background: #202d45; color: #c4cede; }
+html[data-theme="dark"] .password-visibility:hover { border-color: #53658b; color: #edf2ff; }
 html[data-theme="dark"] .status-options,
 html[data-theme="dark"] .patch-options { border-color: #344057; }
 html[data-theme="dark"] .status-options legend,

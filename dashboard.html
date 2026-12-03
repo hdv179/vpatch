@@ -153,7 +153,12 @@
       </div>
       <div class="form-grid">
         <label>Email<input name="Email" type="email" required></label>
-        <label>Mật khẩu<input name="Password" type="password"></label>
+        <label>Mật khẩu
+          <span class="password-input-wrap">
+            <input id="accountPassword" name="Password" type="text" autocomplete="off" spellcheck="false">
+            <button id="toggleAccountPassword" class="password-visibility" type="button" aria-label="Ẩn mật khẩu">Ẩn</button>
+          </span>
+        </label>
         <label>Facebook<input name="Facebook" type="text"></label>
         <label>Serial<input name="Serial" type="text"></label>
         <label>Mac ID A<input name="MacIdA" type="text"></label>

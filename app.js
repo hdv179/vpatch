@@ -193,6 +193,9 @@ function renderPatchChoices(selected = []) {
 function openEditor(account = null) {
   state.editingKey = account?.FirebaseKey || null;
   accountForm.reset();
+  accountForm.elements.Password.type = "text";
+  byId("toggleAccountPassword").textContent = "Ẩn";
+  byId("toggleAccountPassword").setAttribute("aria-label", "Ẩn mật khẩu");
   accountForm.elements.PlayTimes.value = account?.PlayTimes ?? 0;
   for (const field of ["Email", "Password", "Facebook", "Serial", "MacIdA", "MacIdB", "LastTimePlaying"]) {
     accountForm.elements[field].value = account?.[field] || "";
@@ -413,6 +416,13 @@ byId("csvInput").addEventListener("change", async (event) => {
 accountForm.addEventListener("submit", saveAccount);
 byId("closeDialogButton").addEventListener("click", () => accountDialog.close());
 byId("cancelDialogButton").addEventListener("click", () => accountDialog.close());
+byId("toggleAccountPassword").addEventListener("click", (event) => {
+  const passwordInput = accountForm.elements.Password;
+  const hidePassword = passwordInput.type === "text";
+  passwordInput.type = hidePassword ? "password" : "text";
+  event.currentTarget.textContent = hidePassword ? "Hiện" : "Ẩn";
+  event.currentTarget.setAttribute("aria-label", `${hidePassword ? "Hiện" : "Ẩn"} mật khẩu`);
+});
 byId("resetAccountButton").addEventListener("click", async () => {
   if (!window.confirm("Xóa Serial, Mac ID và đặt số lượt chơi về 0?")) return;
   accountForm.elements.Serial.value = "";
